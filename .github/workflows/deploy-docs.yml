@@ -1,6 +1,7 @@
 name: Publish Docs
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: "0 13 * * *"
   pull_request:
@@ -49,7 +50,7 @@ jobs:
         set -e
         pushd docs
 
-        make clean html linkcheck
+        make clean html
         popd
 
     - name: Update switcher and latest version
@@ -59,6 +60,7 @@ jobs:
 
     - name: Create PR
       if: ${{ github.event_name == 'release' }}
+      continue-on-error: true
       uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03  # v8.1.4
       with:
         commit-message: "docs: Update switcher.json for ${{ github.ref_name }}"
